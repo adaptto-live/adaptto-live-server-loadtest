@@ -5,8 +5,6 @@ config:
       arrivalRate: 5    # Number of new users per second
       maxVusers: 500    # Maxmium of concurrent users at any time
   processor: processor.js
-  engines:
-    socketio-v3: {}
   payload:
     # List of users to randomly pick from
     - path: ../payload/users.csv
@@ -61,62 +59,70 @@ config:
 
 scenarios:
   - name: Discuss, Q&A and Rate
-    engine: socketio-v3
+    engine: socketio
+    socketio:
+      auth:
+        code: "{{code}}"
+        username: "{{username}}"
     flow:
-      - connect:
-          auth:
-            code: "{{code}}"
-            username: "{{username}}"
       - think: 1
       - emit: ["roomEnter", "{{currentTalkId}}"]
       - think: 1
       - function: generateUUID
-      - emit: ["message", {id: "{{uuid}}", talkId: "{{currentTalkId}}", text: "{{message1}}"}]
+      - emit: {channel: "message", data: {id: "{{uuid}}", talkId: "{{currentTalkId}}", text: "{{message1}}"}}
         acknowledge:
           match:
-            args: true
+            json: "$[0].success"
+            value: true
       - think: 1
       - function: generateUUID
-      - emit: ["qaEntry", {id: "{{uuid}}", talkId: "{{currentTalkId}}", text: "{{message2}}", anonymous: false}]
+      - emit: {channel: "qaEntry", data: {id: "{{uuid}}", talkId: "{{currentTalkId}}", text: "{{message2}}", anonymous: false}}
         acknowledge:
           match:
-            args: true
+            json: "$[0].success"
+            value: true
       - think: 1
-      - emit: ["qaEntryLike", {id: "{{uuid}}"}]
+      - emit: {channel: "qaEntryLike", data: {id: "{{uuid}}"}}
         acknowledge:
           match:
-            args: true
+            json: "$[0].success"
+            value: true
       - think: 1
       - function: generateUUID
-      - emit: ["message", {id: "{{uuid}}", talkId: "{{currentTalkId}}", text: "{{message3}}"}]
+      - emit: {channel: "message", data: {id: "{{uuid}}", talkId: "{{currentTalkId}}", text: "{{message3}}"}}
         acknowledge:
           match:
-            args: true
+            json: "$[0].success"
+            value: true
       - think: 2
       - function: generateUUID
-      - emit: ["message", {id: "{{uuid}}", talkId: "{{currentTalkId}}", text: "{{message4}}"}]
+      - emit: {channel: "message", data: {id: "{{uuid}}", talkId: "{{currentTalkId}}", text: "{{message4}}"}}
         acknowledge:
           match:
-            args: true
+            json: "$[0].success"
+            value: true
       - think: 1
-      - emit: ["talkRating", {talkId: "{{currentTalkId}}", rating: "{{rating1}}", comment: "{{message5}}"}]
+      - emit: {channel: "talkRating", data: {talkId: "{{currentTalkId}}", rating: "{{rating1}}", comment: "{{message5}}"}}
         acknowledge:
           match:
-            args: true
+            json: "$[0].success"
+            value: true
       - think: 1
       - emit: ["roomLeave", "{{currentTalkId}}"]
       - think: 1
       - emit: ["roomEnter", "{{randomTalkId}}"]
       - think: 1
       - function: generateUUID
-      - emit: ["message", {id: "{{uuid}}", talkId: "{{randomTalkId}}", text: "{{message6}}"}]
+      - emit: {channel: "message", data: {id: "{{uuid}}", talkId: "{{randomTalkId}}", text: "{{message6}}"}}
         acknowledge:
           match:
-            args: true
+            json: "$[0].success"
+            value: true
       - think: 1
-      - emit: ["talkRating", {talkId: "{{randomTalkId}}", rating: "{{rating2}}", comment: "{{message7}}"}]
+      - emit: {channel: "talkRating", data: {talkId: "{{randomTalkId}}", rating: "{{rating2}}", comment: "{{message7}}"}}
         acknowledge:
           match:
-            args: true
+            json: "$[0].success"
+            value: true
       - think: 1
       - emit: ["roomLeave", "{{randomTalkId}}"]

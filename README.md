@@ -2,6 +2,7 @@
 
 https://www.artillery.io
 
+Requires Node.js 22.18 or higher. The scenario uses Artillery's built-in Socket.IO engine.
 
 To execute the load test locally:
 
