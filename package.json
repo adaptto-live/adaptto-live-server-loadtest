@@ -4,7 +4,6 @@
   "private": true,
   "devDependencies": {
     "artillery": "^2.0.34",
-    "artillery-engine-socketio-v3": "^1.2.0",
-    "uuid": "^10.0.0"
+    "uuid": "^14.0.3"
   }
 }
